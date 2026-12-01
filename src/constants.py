@@ -1,7 +1,9 @@
-import requests
-from colr import color
+from pathlib import Path
+from src.colors import color
 
-version = "2.94"
+PROJECT_ROOT = Path(__file__).parent.parent.resolve()
+
+version = "3.0.2"
 enablePrivateLogging = True
 hide_names = True
 hide_levels = True
@@ -19,6 +21,9 @@ gamemodes = {
     "custom": "Custom",
     "snowball": "Snowball Fight",
     "valaram": "All Random One Site",
+    "dodgeball": "Knockout",
+    "abilitydraftarena": "Gauntlet: Glitched",
+    "skirmish2v2": "Skirmish: 2v2",
     "": "Custom",
 }
 
@@ -81,6 +86,7 @@ AGENTCOLORLIST = {
     "veto": (30, 60, 90),
     "waylay": (130, 195, 235),
     "miks": (250, 203, 115),
+    "hush": (235, 90, 180),
 }
 
 symbol = "■"
@@ -179,6 +185,7 @@ WEAPONS = [
     "Judge",
     "Bulldog",
     "Guardian",
+    "Warden",
     "Phantom",
     "Vandal",
     "Marshal",
@@ -204,7 +211,8 @@ DEFAULT_CONFIG = {
         "headshot_percent": True,
         "winrate": True,
         "kd": False,
-        "level": True
+        "level": True,
+        "last_active": False
     },
     "flags": {
         "last_played": True,
@@ -218,5 +226,6 @@ DEFAULT_CONFIG = {
         "short_ranks": False,
         "truncate_skins": True,
         "truncate_names": True,
+        "auto_open_loadouts": False
     }
 }

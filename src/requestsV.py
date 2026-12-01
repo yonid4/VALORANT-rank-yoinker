@@ -3,7 +3,7 @@ import json
 import time
 from json.decoder import JSONDecodeError
 import requests
-from colr import color
+from src.colors import color
 import os
 import shutil
 import sys
@@ -11,6 +11,7 @@ import zipfile
 import io
 import subprocess
 from requests.exceptions import ConnectionError
+from src.constants import PROJECT_ROOT
 
 class Requests:
     def __init__(self, version, log, Error):
@@ -38,7 +39,7 @@ class Requests:
     def check_version(version, copy_run_update_script):
         # checking for latest release
         try:
-            r = requests.get("https://api.github.com/repos/zayKenyon/VALORANT-rank-yoinker/releases")
+            r = requests.get("https://api.github.com/repos/mdevio/VALORANT-rank-yoinker/releases")
         except requests.exceptions.RequestException:
             print(color("[WARNING] Unable to check for updates - skipping...", fore=(255, 165, 0)))
             return
@@ -50,7 +51,7 @@ class Requests:
                 if "zip" in asset["content_type"]:
                         link = asset["browser_download_url"] # link for the latest release
                         break
-            if float(release_version) > float(version):
+            if tuple(map(int, release_version.split("."))) > tuple(map(int, version.split("."))):
                 print(color("[UPDATE] New version available!", fore=(0, 255, 0)))
                 if sys.argv[0][-3:] == "exe":
                     while True:
@@ -72,20 +73,21 @@ class Requests:
             os.mkdir(os.path.join(os.getenv('APPDATA'), "vry"))
         except FileExistsError:
             pass
-        shutil.copyfile("updatescript.bat", os.path.join(os.getenv('APPDATA'), "vry", "updatescript.bat"))
+        shutil.copyfile(os.path.join(PROJECT_ROOT, "updatescript.bat"), os.path.join(os.getenv('APPDATA'), "vry", "updatescript.bat"))
         r_zip = requests.get(link, stream=True)
         z = zipfile.ZipFile(io.BytesIO(r_zip.content))
         z.extractall(os.path.join(os.getenv('APPDATA'), "vry"))
-        subprocess.Popen([os.path.join(os.getenv('APPDATA'), "vry", "updatescript.bat"), os.path.join(os.getenv('APPDATA'), "vry", ".".join(os.path.basename(link).split(".")[:-1])), os.getcwd(), os.path.join(os.getenv('APPDATA'), "vry")])
+        subprocess.Popen([os.path.join(os.getenv('APPDATA'), "vry", "updatescript.bat"), os.path.join(os.getenv('APPDATA'), "vry", ".".join(os.path.basename(link).split(".")[:-1])), PROJECT_ROOT, os.path.join(os.getenv('APPDATA'), "vry")])
 
     @staticmethod
     def check_status():
         # checking status
         try:
             rStatus = requests.get(
-                "https://raw.githubusercontent.com/zayKenyon/VALORANT-rank-yoinker/main/status.json")
+                "https://raw.githubusercontent.com/mdevio/VALORANT-rank-yoinker/main/status.json")
         except requests.exceptions.RequestException:
             print(color("[WARNING] Unable to check status - skipping...", fore=(255, 165, 0)))
+            print(color("[TIP] If vRY does not continue, make sure your VALORANT status is not set to Away.", fore=(255, 165, 0)))
             return
 
         try:
