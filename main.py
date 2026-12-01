@@ -467,13 +467,23 @@ try:
                 log("ERROR: Unknown presence API structure in 'main'.")
                 party_state = priv_presence["partyPresenceData"]["partyState"]
             
+            # These fields may be flat or nested under matchPresenceData/queueEntryData depending on Riot's API version
+            def presence_field(key):
+                if key in priv_presence:
+                    return priv_presence[key]
+                for nested in ("matchPresenceData", "queueEntryData", "partyPresenceData"):
+                    data = priv_presence.get(nested)
+                    if isinstance(data, dict) and key in data:
+                        return data[key]
+                return None
+
             if (
-                priv_presence["provisioningFlow"] == "CustomGame"
+                presence_field("provisioningFlow") == "CustomGame"
                 or party_state == "CUSTOM_GAME_SETUP"
             ):
                 gamemode = "Custom Game"
             else:
-                gamemode = gamemodes.get(priv_presence["queueId"])
+                gamemode = gamemodes.get(presence_field("queueId"))
 
             heartbeat_data = {
                 "time": int(time.time()),
